@@ -1,10 +1,5 @@
 import { useEffect } from 'react';
-import {
-  ABOUT_STATEMENT,
-  TIKTOK_URL,
-  WHATSAPP_DISPLAY,
-  WHATSAPP_URL,
-} from '../portfolio/data';
+import { ABOUT_STATEMENT, TIKTOK_URL, WHATSAPP_URL } from '../portfolio/data';
 
 interface AboutModalProps {
   open: boolean;
@@ -64,7 +59,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
             rel="noopener noreferrer"
             className="detail-cta ui-small"
           >
-            WHATSAPP {WHATSAPP_DISPLAY} ↗
+            WHATSAPP ↗
           </a>
         </div>
       </div>

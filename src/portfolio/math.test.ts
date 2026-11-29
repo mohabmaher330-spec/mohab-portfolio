@@ -66,7 +66,9 @@ test('cardPt mobile curve uses mobile top/bot bases', () => {
   assert.ok(Math.abs(centerBot.y - 0.60 * H) < 0.5);
 });
 
-test('computeGridRect creates non-overlapping 5x2 desktop and 2x5 mobile grids inside viewport', () => {
+test('computeGridRect creates non-overlapping 5x1 desktop and 3+2 mobile grids inside viewport', () => {
+  assert.equal(ITEM_COUNT, 5);
+  assert.equal(TOTAL_SLOTS, 30);
   for (const [W, H] of [
     [1440, 900],
     [390, 844],
@@ -114,11 +116,11 @@ test('hitTestCard and findCenterCard accurately identify cards in strip and grid
   const missStrip = hitTestCard(W * 0.5, H * 0.9, slots, 0, W, H);
   assert.equal(missStrip, null);
 
-  // Hit item 7 in grid mode
-  const rect7 = computeGridRect(7, W, H);
-  const hitGrid = hitTestCard(rect7.cx, rect7.cy, slots, 1, W, H);
+  // Hit item 4 (3D TOON) in grid mode
+  const rect4 = computeGridRect(4, W, H);
+  const hitGrid = hitTestCard(rect4.cx, rect4.cy, slots, 1, W, H);
   assert.ok(hitGrid !== null);
-  assert.equal(hitGrid.itemIndex, 7);
+  assert.equal(hitGrid.itemIndex, 4);
 });
 
 test('stepInertia and stepGridMorph converge smoothly toward target', () => {

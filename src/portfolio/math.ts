@@ -1,6 +1,6 @@
 export const MOBILE_BREAKPOINT = 760;
-export const ITEM_COUNT = 10;
-export const STRIP_COPIES = 3;
+export const ITEM_COUNT = 5;
+export const STRIP_COPIES = 6;
 export const TOTAL_SLOTS = ITEM_COUNT * STRIP_COPIES;
 
 export interface StripMetrics {
@@ -83,8 +83,8 @@ export function wrapStripX(
 }
 
 /**
- * Computes centered 5x2 grid rect on desktop (card width = 0.13 W, aspect = 0.68)
- * and a centered 2x5 grid rect on mobile (<760px) so all 10 cards remain tappable and unclipped.
+ * Computes centered 5x1 grid rect on desktop (aspect = 0.68)
+ * and a centered 3+2 grid rect on mobile (<760px) so all 5 real video works remain tappable and unclipped.
  */
 export function computeGridRect(itemIndex: number, W: number, H: number): GridRect {
   const isMobile = W < MOBILE_BREAKPOINT;
@@ -92,48 +92,43 @@ export function computeGridRect(itemIndex: number, W: number, H: number): GridRe
 
   if (!isMobile) {
     const cols = 5;
-    const rows = 2;
     const col = itemIndex % cols;
-    const row = Math.floor(itemIndex / cols);
 
-    const maxCardH = (H * 0.66) / rows;
-    const desiredW = 0.13 * W;
+    const maxCardH = H * 0.44;
+    const desiredW = 0.142 * W;
     const w = Math.min(desiredW, maxCardH * aspect);
     const h = w / aspect;
-    const gapX = Math.max(12, 0.018 * W);
-    const gapY = Math.max(26, 0.052 * H);
+    const gapX = Math.max(14, 0.018 * W);
 
     const totalW = cols * w + (cols - 1) * gapX;
-    const totalH = rows * h + (rows - 1) * gapY;
     const startX = (W - totalW) * 0.5;
-    const startY = (H - totalH) * 0.5 + H * 0.01;
+    const cy = H * 0.48;
 
     return {
       cx: startX + col * (w + gapX) + w * 0.5,
-      cy: startY + row * (h + gapY) + h * 0.5,
+      cy,
       w,
       h,
     };
   }
 
-  // Mobile (<760px): 2 columns x 5 rows centered between nav and footer
-  const cols = 2;
-  const rows = 5;
-  const col = itemIndex % cols;
-  const row = Math.floor(itemIndex / cols);
+  // Mobile (<760px): top row 3 cards (0,1,2), bottom row 2 cards centered (3,4)
+  const isTopRow = itemIndex < 3;
+  const rowCount = isTopRow ? 3 : 2;
+  const col = isTopRow ? itemIndex : itemIndex - 3;
+  const row = isTopRow ? 0 : 1;
 
-  const availH = H * 0.72;
-  const gapY = Math.max(20, H * 0.026);
-  const gapX = Math.max(14, W * 0.05);
-  const maxH = (availH - (rows - 1) * gapY) / rows;
-  const maxW = (W * 0.82 - (cols - 1) * gapX) / cols;
+  const gapX = Math.max(12, W * 0.04);
+  const gapY = Math.max(30, H * 0.042);
+  const maxW = (W * 0.88 - 2 * gapX) / 3;
+  const maxH = (H * 0.54 - gapY) / 2;
   const w = Math.min(maxW, maxH * aspect);
   const h = w / aspect;
 
-  const totalW = cols * w + (cols - 1) * gapX;
-  const totalH = rows * h + (rows - 1) * gapY;
-  const startX = (W - totalW) * 0.5;
-  const startY = (H - totalH) * 0.5 + H * 0.01;
+  const rowTotalW = rowCount * w + (rowCount - 1) * gapX;
+  const totalH = 2 * h + gapY;
+  const startX = (W - rowTotalW) * 0.5;
+  const startY = (H - totalH) * 0.5 - H * 0.01;
 
   return {
     cx: startX + col * (w + gapX) + w * 0.5,

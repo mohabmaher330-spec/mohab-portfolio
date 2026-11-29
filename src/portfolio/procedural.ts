@@ -199,8 +199,7 @@ export function createProceduralCardCanvas(item: PortfolioItem, width = 680, hei
   ctx.fillStyle = 'rgba(231, 228, 238, 0.58)';
   ctx.font = '500 18px "JetBrains Mono", monospace';
   const indexLabel = String(item.index + 1).padStart(2, '0');
-  const typeLabel = item.mediaType === 'video' ? 'REEL · 24FPS' : 'CAPABILITY';
-  ctx.fillText(`${indexLabel} · ${typeLabel}`, pad + 8, pad + 56);
+  ctx.fillText(`${indexLabel} · LIVE WORK`, pad + 8, pad + 56);
   ctx.restore();
 
   // Bottom typographic title lockup (placed inside center-crop safe zone for curved outer cards)
@@ -215,10 +214,11 @@ export function createProceduralCardCanvas(item: PortfolioItem, width = 680, hei
 
   // Subtle accent hairline
   ctx.fillStyle = accent.hueB;
-  ctx.fillRect(pad + 8, safeBottom - 96, 64, 2);
+  ctx.fillRect(pad + 8, safeBottom - 92, 64, 2);
 
+  const titleFontSize = item.code.length > 13 ? 40 : item.code.length > 10 ? 48 : 54;
   ctx.fillStyle = '#e7e4ee';
-  ctx.font = '500 58px "JetBrains Mono", monospace';
+  ctx.font = `500 ${titleFontSize}px "JetBrains Mono", monospace`;
   ctx.fillText(item.code, pad + 6, safeBottom - 30);
 
   ctx.fillStyle = 'rgba(231, 228, 238, 0.62)';

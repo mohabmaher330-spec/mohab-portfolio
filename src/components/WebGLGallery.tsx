@@ -171,17 +171,17 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
 
       const canvas = renderer.domElement;
       canvas.setAttribute('data-testid', 'webgl-gallery-canvas');
-      canvas.style.position = 'fixed';
+      canvas.style.position = 'absolute';
       canvas.style.inset = '0';
       canvas.style.width = '100%';
       canvas.style.height = '100%';
       canvas.style.display = 'block';
-      canvas.style.touchAction = 'none';
+      canvas.style.touchAction = 'pan-y';
       mount.innerHTML = '';
       mount.appendChild(canvas);
 
-      let W = window.innerWidth;
-      let H = window.innerHeight;
+      let W = mount.clientWidth || window.innerWidth;
+      let H = mount.clientHeight || window.innerHeight;
       renderer.setSize(W, H, false);
 
       // Orthographic camera in CSS pixels (origin bottom-left)
@@ -361,13 +361,24 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
       let pointerStartY = 0;
       let dragStartTarget = 0;
       let activePointerId = -1;
+      let isHeroInView = true;
 
+      const getCanvasPoint = (clientX: number, clientY: number) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      // Allow horizontal wheel / Shift+wheel to glide the card strip while preserving smooth vertical page scrolling
       const handleWheel = (e: WheelEvent) => {
         if (overlayOpenRef.current || gridModeRef.current) return;
-        e.preventDefault();
-        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-        const mul = W < 760 ? 2.0 : 1.0;
-        motionRef.current.target += delta * 0.00042 * mul;
+        const absX = Math.abs(e.deltaX);
+        const absY = Math.abs(e.deltaY);
+        if (e.shiftKey || absX > absY) {
+          e.preventDefault();
+          const delta = absX >= absY ? e.deltaX : e.deltaY;
+          const mul = W < 760 ? 2.0 : 1.0;
+          motionRef.current.target += delta * 0.00042 * mul;
+        }
       };
 
       const handlePointerDown = (e: PointerEvent) => {
@@ -379,7 +390,9 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
         pointerStartY = e.clientY;
         dragStartTarget = motionRef.current.target;
         activePointerId = e.pointerId;
-        canvas.setPointerCapture?.(e.pointerId);
+        if (e.pointerType === 'mouse') {
+          canvas.setPointerCapture?.(e.pointerId);
+        }
       };
 
       const handlePointerMove = (e: PointerEvent) => {
@@ -390,14 +403,21 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
           if (Math.hypot(dx, dy) > 6) {
             dragMoved = true;
           }
-          if (!gridModeRef.current) {
+          // On touch devices, only drag the strip when horizontal motion dominates so vertical scroll remains smooth
+          if (!gridModeRef.current && (e.pointerType === 'mouse' || Math.abs(dx) >= Math.abs(dy))) {
             motionRef.current.target = dragStartTarget - (dx / Math.max(1, W)) * 1.1;
           }
           return;
         }
 
-        // Hover detection
-        const hit = hitTestCard(e.clientX, e.clientY, slotStates, motionRef.current.gridT, W, H);
+        if (!isHeroInView) return;
+        // Hover detection relative to canvas
+        const pt = getCanvasPoint(e.clientX, e.clientY);
+        if (pt.y < 0 || pt.y > H || pt.x < 0 || pt.x > W) {
+          motionRef.current.hoveredSlot = -1;
+          return;
+        }
+        const hit = hitTestCard(pt.x, pt.y, slotStates, motionRef.current.gridT, W, H);
         motionRef.current.hoveredSlot = hit ? hit.slotIndex : -1;
         canvas.style.cursor = hit ? 'pointer' : gridModeRef.current ? 'default' : 'grab';
       };
@@ -406,10 +426,13 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
         if (!isDragging || e.pointerId !== activePointerId) return;
         isDragging = false;
         activePointerId = -1;
-        canvas.releasePointerCapture?.(e.pointerId);
+        if (e.pointerType === 'mouse') {
+          canvas.releasePointerCapture?.(e.pointerId);
+        }
 
         if (!dragMoved && !overlayOpenRef.current) {
-          const hit = hitTestCard(e.clientX, e.clientY, slotStates, motionRef.current.gridT, W, H);
+          const pt = getCanvasPoint(e.clientX, e.clientY);
+          const hit = hitTestCard(pt.x, pt.y, slotStates, motionRef.current.gridT, W, H);
           if (hit) {
             onCardSelectRef.current(PORTFOLIO_ITEMS[hit.itemIndex]);
           }
@@ -424,7 +447,7 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
       };
 
       const handleKeyDown = (e: KeyboardEvent) => {
-        if (overlayOpenRef.current || gridModeRef.current) return;
+        if (overlayOpenRef.current || gridModeRef.current || !isHeroInView) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
           const { pitchFrac } = getStripMetrics(W);
@@ -436,8 +459,8 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
 
       const handleResize = () => {
         const prevPitch = getStripMetrics(W).pitchFrac;
-        W = window.innerWidth;
-        H = window.innerHeight;
+        W = mount.clientWidth || window.innerWidth;
+        H = mount.clientHeight || window.innerHeight;
         const m = getStripMetrics(W);
         if (Math.abs(m.pitchFrac - prevPitch) > 1e-6) {
           const ratio = m.pitchFrac / prevPitch;
@@ -470,6 +493,17 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
           );
         }
       };
+
+      const heroObserver =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              (entries) => {
+                isHeroInView = entries[0]?.isIntersecting ?? true;
+              },
+              { threshold: 0.02 },
+            )
+          : null;
+      heroObserver?.observe(mount);
 
       canvas.addEventListener('wheel', handleWheel, { passive: false });
       canvas.addEventListener('pointerdown', handlePointerDown);
@@ -664,19 +698,24 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
           fallbackCross.style.transform = `rotateY(${fallbackCrossAngle.toFixed(1)}deg) rotateZ(${(Math.sin(elapsed * 0.9) * 14).toFixed(1)}deg)`;
         }
 
-        // Pass 1: Render cards into offscreen WebGLRenderTarget
-        renderer.setRenderTarget(renderTarget);
-        renderer.clear();
-        renderer.render(scene, camera);
+        // Pause GPU/CPU draws when hero is scrolled out of view so editorial scrolling stays silky
+        if (isHeroInView) {
+          // Pass 1: Render cards into offscreen WebGLRenderTarget
+          renderer.setRenderTarget(renderTarget);
+          renderer.clear();
+          renderer.render(scene, camera);
 
-        // Pass 2: Render glass-rim post-process quad to screen
-        renderer.setRenderTarget(null);
-        renderer.render(postScene, postCamera);
+          // Pass 2: Render glass-rim post-process quad to screen
+          renderer.setRenderTarget(null);
+          renderer.render(postScene, postCamera);
 
-        if (isSoftwareGl) {
-          afterDraw(tick);
+          if (isSoftwareGl) {
+            afterDraw(tick);
+          } else {
+            frameId = window.requestAnimationFrame(tick);
+          }
         } else {
-          frameId = window.requestAnimationFrame(tick);
+          timeoutId = window.setTimeout(tick, 180);
         }
       };
 
@@ -695,6 +734,7 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
 
       return () => {
         disposed = true;
+        heroObserver?.disconnect();
         window.cancelAnimationFrame(frameId);
         window.clearTimeout(timeoutId);
         canvas.removeEventListener('wheel', handleWheel);
@@ -719,11 +759,11 @@ export const WebGLGallery = forwardRef<WebGLGalleryHandle, WebGLGalleryProps>(
       <>
         <div
           ref={canvasMountRef}
-          className="fixed inset-0 w-full h-full z-0"
+          className="absolute inset-0 w-full h-full z-0"
           aria-hidden="true"
         />
         <div
-          className="fixed inset-0 pointer-events-none z-10 overflow-hidden"
+          className="absolute inset-0 pointer-events-none z-10 overflow-hidden"
           aria-hidden="true"
           data-testid="card-labels-layer"
         >

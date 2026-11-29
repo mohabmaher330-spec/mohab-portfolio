@@ -11,6 +11,13 @@ export interface PortfolioItem {
   description: string;
 }
 
+export interface CapabilityItem {
+  num: string;
+  title: string;
+  description: string;
+  accent: 'sky' | 'amber' | 'mint' | 'violet' | 'rose';
+}
+
 export type PaletteKey = 'BLACK' | 'RED' | 'GREEN' | 'YELLOW' | 'BLUE';
 
 export interface PaletteOption {
@@ -20,143 +27,111 @@ export interface PaletteOption {
 
 export const TIKTOK_URL = 'https://www.tiktok.com/@mo.ma7er1';
 export const WHATSAPP_URL = 'https://wa.me/201064548964';
-export const WHATSAPP_DISPLAY = '+20 106 454 8964';
 
 export const CROSS_VIDEO_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261119_115952_fb332608-6f05-451c-9416-bbba87baffce.mp4';
 
-const CLOUDFRONT_PREFIX =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261119_';
-
-export function buildProxyImageUrl(id: string, width: 800 | 1100): string {
-  const pngUrl = `${CLOUDFRONT_PREFIX}${id}.png`;
-  return `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(pngUrl)}&w=${width}&q=85`;
-}
-
 export function getCardImageUrl(item: PortfolioItem): string {
-  if (item.mediaType === 'video') {
-    return item.thumbOrId;
-  }
-  return buildProxyImageUrl(item.thumbOrId, 800);
+  return item.thumbOrId;
 }
 
 export function getOverlayImageUrl(item: PortfolioItem): string {
-  if (item.mediaType === 'video') {
-    return item.thumbOrId;
-  }
-  return buildProxyImageUrl(item.thumbOrId, 1100);
+  return item.thumbOrId;
 }
 
 export const PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     index: 0,
-    code: 'RB SKY',
+    code: 'RED BULL SKY',
     badge: 'LIVE WORK · FULL AI SCENE',
     mediaType: 'video',
     thumbOrId: './assets/thumb1.jpg',
     videoPath: './assets/vid1.mp4',
-    title: 'RB SKY',
+    title: 'RED BULL SKY',
     description:
-      'Full AI-generated commercial sequence — skydiving cinematography, helicopter crew, and seamless generative VFX wings built entirely from scratch.',
+      'Full AI-generated commercial sequence — skydiving cinematography, helicopter crew, and seamless generative visual effects wings built entirely from scratch.',
   },
   {
     index: 1,
-    code: 'HALL SKIT',
+    code: 'HALLWAY SCENE',
     badge: 'LIVE WORK · FULL AI SCENE',
     mediaType: 'video',
     thumbOrId: './assets/thumb2.jpg',
     videoPath: './assets/vid2.mp4',
-    title: 'HALL SKIT',
+    title: 'HALLWAY SCENE',
     description:
       'End-to-end generative cinema: multi-character narrative scene with consistent lighting, camera motion, and synced dialogue.',
   },
   {
     index: 2,
-    code: 'SWP 01',
+    code: 'CHARACTER SWAP 01',
     badge: 'LIVE WORK · CHARACTER SWAP',
     mediaType: 'video',
     thumbOrId: './assets/thumb3.jpg',
     videoPath: './assets/vid3.mp4',
-    title: 'SWP 01',
+    title: 'CHARACTER SWAP 01',
     description:
       'High-precision AI character replacement preserving real-world body kinematics, camera movement, and natural lighting. Part of my viral TikTok series (@mo.ma7er1).',
   },
   {
     index: 3,
-    code: 'SWP 02',
+    code: 'CHARACTER SWAP 02',
     badge: 'LIVE WORK · CHARACTER SWAP',
     mediaType: 'video',
     thumbOrId: './assets/thumb4.jpg',
     videoPath: './assets/vid4.mp4',
-    title: 'SWP 02',
+    title: 'CHARACTER SWAP 02',
     description:
       'Seamless identity and performance transfer with frame-accurate facial expressions, lip-sync, and shadow matching.',
   },
   {
     index: 4,
-    code: '3D TOON',
+    code: '3D CARTOON',
     badge: 'LIVE WORK · 3D & CARTOON AI',
     mediaType: 'video',
     thumbOrId: './assets/thumb5.jpg',
     videoPath: './assets/vid5.mp4',
-    title: '3D TOON',
+    title: '3D CARTOON',
     description:
-      'Stylized 3D Pixar/cartoon AI animation with expressive character acting, custom environments, and synchronized voice.',
+      'Stylized 3D Pixar and cartoon AI animation with expressive character acting, custom environments, and synchronized voice.',
+  },
+];
+
+export const FULL_CAPABILITIES: CapabilityItem[] = [
+  {
+    num: '01',
+    title: 'Character Insertion',
+    description:
+      'Place any real person, actor, or brand mascot into any existing video footage they were never filmed in, with matched lighting and perspective.',
+    accent: 'sky',
   },
   {
-    index: 5,
-    code: 'CHR INSRT',
-    badge: 'CAPABILITY · ON-DEMAND',
-    mediaType: 'image',
-    thumbOrId: '115951_dfbb63e2-69b4-466d-9ad7-f4f7de9cd24c',
-    videoPath: null,
-    title: 'CHR INSRT',
+    num: '02',
+    title: 'AI Relighting',
     description:
-      'Character Insertion — I can insert any real person, brand mascot, or fictional character into any existing video footage they were never filmed in, matching perspective and motion.',
+      'Completely transform the lighting, mood, or time of day of any shot in post-production without reshooting.',
+    accent: 'amber',
   },
   {
-    index: 6,
-    code: 'RELIGHT',
-    badge: 'CAPABILITY · ON-DEMAND',
-    mediaType: 'image',
-    thumbOrId: '115952_fa09b8fe-2f53-4d81-9284-5d78071532bd',
-    videoPath: null,
-    title: 'RELIGHT',
+    num: '03',
+    title: 'Location & Background Swap',
     description:
-      'AI Relighting — Complete post-production lighting transformation. Turn daylight into neon night, add cinematic rim lights, or match studio lighting on any footage.',
+      'Replace backgrounds and entire filming locations with photorealistic 3D worlds locked to the original camera movement.',
+    accent: 'mint',
   },
   {
-    index: 7,
-    code: 'LOC SWP',
-    badge: 'CAPABILITY · ON-DEMAND',
-    mediaType: 'image',
-    thumbOrId: '115845_9e7421de-5902-47f8-81a3-d02392c56fb0',
-    videoPath: null,
-    title: 'LOC SWP',
+    num: '04',
+    title: 'AI Voice, Dubbing & Lip-Sync',
     description:
-      'Environment & Location Swap — Replace backgrounds and entire filming locations with photorealistic 3D worlds while locking to the original camera track.',
+      'Voice cloning, dialogue modification, and frame-accurate multilingual lip-syncing.',
+    accent: 'violet',
   },
   {
-    index: 8,
-    code: 'VOX LAB',
-    badge: 'CAPABILITY · ON-DEMAND',
-    mediaType: 'image',
-    thumbOrId: '115844_e3917370-94ca-4fde-b231-938c6630c739',
-    videoPath: null,
-    title: 'VOX LAB',
+    num: '05',
+    title: 'Generative Visual Effects & 3D Cartoonization',
     description:
-      'AI Audio, Voice & Lip-Sync — Voice cloning, dialogue editing, multilingual dubbing with frame-accurate lip-sync, and custom AI sound design.',
-  },
-  {
-    index: 9,
-    code: 'AI VFX',
-    badge: 'CAPABILITY · ON-DEMAND',
-    mediaType: 'image',
-    thumbOrId: '115844_68bb6bd9-4c0b-4fa9-b6ae-e521d48fabeb',
-    videoPath: null,
-    title: 'AI VFX',
-    description:
-      'Generative VFX & Cartoonization — Fire, flight, morphing transitions, 3D elements, and full live-action-to-cartoon pipelines built fast for commercial production.',
+      'Fire, flight, surreal transitions, 3D elements, and full live-action-to-cartoon pipelines.',
+    accent: 'rose',
   },
 ];
 
@@ -171,4 +146,4 @@ export const PALETTES: PaletteOption[] = [
 export const DEFAULT_PALETTE: PaletteKey = 'GREEN';
 
 export const ABOUT_STATEMENT =
-  'MOHAB MAHER — FULL-STACK AI VIDEO DIRECTOR · CHARACTER SWAP · FULL AI SCENES · RELIGHTING · LOCATION SWAP · VOICE & VFX · 5M+ VIEWS ON TIKTOK';
+  'MOHAB MAHER — FULL-STACK AI VIDEO DIRECTOR · CHARACTER SWAP · FULL AI SCENES · AI RELIGHTING · LOCATION & BACKGROUND SWAP · VOICE, DUBBING & VISUAL EFFECTS · 5M+ VIEWS ON TIKTOK';
