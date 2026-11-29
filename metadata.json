@@ -1,0 +1,6 @@
+{
+  "name": "MOHAB MAHER — AI Video Director",
+  "description": "Full-screen WebGL curved-gallery AI Video Portfolio for Mohab Maher, Full-Stack AI Video Director & Generative VFX Creator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
